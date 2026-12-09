@@ -12,7 +12,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install deps
-        run: pip install fastapi==0.138.2 pydantic==2.14.4 uvicorn==0.56.0 httpx==0.29.0
+        run: pip install fastapi==0.138.2 pydantic==2.14.4 uvicorn==0.56.0 httpx==0.29.0 python-multipart==0.0.22
       - name: Test app
         run: |
           python -c "from main import app; print('App OK', [r.path for r in app.routes])"
