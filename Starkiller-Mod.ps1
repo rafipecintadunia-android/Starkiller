@@ -1,5 +1,10 @@
-# Starkiller Mod - FULL 7 Modul - PowerShell
-param([string]$Text="",[string]$File="",[string]$Url="")
+# Starkiller Mod v2.0 - 100% PowerShell - FULL 7 Modul
+# Defensive, read-only static scan
+param([string]$Text="",[string]$File="",[string]$Url="",[string[]]$Files=@())
+Write-Host "========================================" -ForegroundColor Cyan
+Write-Host " Starkiller Mod v2.0 - Lumma IOC Check " -ForegroundColor Cyan
+Write-Host " 100% PowerShell | 7 Modul | Defensive " -ForegroundColor Cyan
+Write-Host "========================================" -ForegroundColor Cyan
 function Get-Modules($c){
  $mods=@()
  $m1=@(); if($c -match 'lumma'){$m1+="Lumma family reference"}
@@ -36,9 +41,23 @@ function Get-Modules($c){
 function Scan-Text($content,$name){
  $mods=Get-Modules $content
  $hit=($mods | Where-Object{$_.hit}).Count
- [PSCustomObject]@{filename=$name;hit=($hit -gt 0);modules_hit="$hit/7";modules=$mods;time=(Get-Date -Format o)} | ConvertTo-Json -Depth 5
+ $color=if($hit -gt 0){"Red"}else{"Green"}
+ Write-Host ""
+ Write-Host "File: $name" -ForegroundColor Yellow
+ Write-Host "TOTAL: $hit/7 modul kena" -ForegroundColor $color
+ foreach($m in $mods){
+   $c2=if($m.hit){"Red"}else{"DarkGray"}
+   $icon=if($m.hit){"[X]"}else{"[ ]"}
+   Write-Host "$icon $($m.module) : $($m.findings -join ', ')" -ForegroundColor $c2
+ }
+ $obj=[PSCustomObject]@{version="v2.0";filename=$name;hit=($hit -gt 0);modules_hit="$hit/7";modules=$mods;time=(Get-Date -Format o)}
+ $stamp=Get-Date -Format "yyyy-MM-dd_HHmmss"
+ $out="scan-$stamp.json"
+ $obj | ConvertTo-Json -Depth 5 | Set-Content $out
+ Write-Host "Saved: $out" -ForegroundColor Cyan
 }
 if($Url){$r=Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 15; Scan-Text $r.Content $Url}
 elseif($File){Scan-Text (Get-Content $File -Raw) $File}
+elseif($Files.Count -gt 0){foreach($f in $Files){Scan-Text (Get-Content $f -Raw) $f}}
 elseif($Text){Scan-Text $Text "paste.txt"}
-else{Write-Host 'pwsh ./Starkiller-Mod.ps1 -Text "test lumma"'}
+else{Write-Host 'Contoh: pwsh ./Starkiller-Mod.ps1 -Text "lumma stealer loader"'}
