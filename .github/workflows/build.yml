@@ -1,0 +1,27 @@
+name: Build Starkiller Mod
+on:
+  push:
+    branches: [modifikasi]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps
+        run: pip install fastapi==0.138.2 pydantic==2.14.4 uvicorn==0.56.0 httpx==0.29.0
+      - name: Test app
+        run: |
+          python -c "from main import app; print('App OK', [r.path for r in app.routes])"
+          timeout 5 python -m uvicorn main:app --host 127.0.0.1 --port 8000 &
+          sleep 3
+          curl -f http://127.0.0.1:8000/health
+      - name: Zip app
+        run: zip -r starkiller-mod.zip main.py start.sh requirements.txt README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: starkiller-mod
+          path: starkiller-mod.zip
