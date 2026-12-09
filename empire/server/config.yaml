@@ -1,0 +1,92 @@
+suppress_self_cert_warning: true
+obfuscation:
+  # Maximum seconds for a single obfuscation subprocess.
+  # Increase for large modules (e.g. PowerView, Mimikatz) on slow hardware.
+  # Set to 0 to disable the timeout entirely.
+  timeout: 300
+api:
+  ip: 0.0.0.0
+  port: 1337
+  secure: false
+  # cors_origins:
+  #   - "http://localhost:8080"
+  #   - "http://my-starkiller.example.com"
+  # If not set, defaults to ["*"] (allow all origins).
+  # Env override must be JSON-encoded: EMPIRE_API__CORS_ORIGINS='["http://localhost:8080","http://my-starkiller.example.com"]'
+server:
+  socketio: true
+database:
+  use: mysql
+  mysql:
+    url: localhost:3306
+    username: empire_user
+    password: empire_password
+    database_name: empire
+    pool_size: 10
+    max_overflow: 15
+    pool_pre_ping: true
+    pool_recycle: 3600
+  sqlite:
+    location: empire.db
+  defaults:
+    username: empireadmin
+    password: password123
+    obfuscation:
+      - language: powershell
+        enabled: false
+        command: "Token\\All\\1"
+        module: "invoke-obfuscation"
+        preobfuscatable: true
+      - language: csharp
+        enabled: false
+        command: ""
+        module: "confuser"
+        preobfuscatable: false
+      - language: python
+        enabled: false
+        command: ""
+        module: "python-obfuscator"
+        preobfuscatable: false
+    keyword_obfuscation:
+      - Invoke-Empire
+      - Invoke-Mimikatz
+    bypasses:
+      - mattifestation
+      - etw
+    ip_allow_list: []
+    ip_deny_list: []
+empire_compiler:
+  repo: BC-SECURITY/Empire-Compiler
+  ref: v2.0.3
+  # Path to the confuser xml project file you want to use
+  confuser_proj: empire/server/data/confuser.crproj
+starkiller:
+  enabled: true
+  repo: https://github.com/BC-SECURITY/Starkiller.git
+  # Can be a branch, tag, or commit hash
+  ref: v4.1.0
+plugin_marketplace:
+  registries:
+    - name: BC-SECURITY
+      git_url: https://github.com/BC-SECURITY/Empire-Plugin-Registry.git
+      ref: '7.x'
+      file: registry.yaml
+directories:
+  downloads: downloads
+  # Persistent on-disk caches (currently: Go build cache). Defaults to the
+  # platform cache dir (~/.cache/empire on Linux, honoring $XDG_CACHE_HOME;
+  # ~/Library/Caches/empire on macOS). Uncomment to override; a relative path
+  # lands under the data dir.
+  # cache: .cache
+logging:
+  level: INFO
+  simple_console: true
+  # Set to false for console-only logging (containers); see docs/settings/logging.md
+  file_logging: true
+  # Log files roll over at max_bytes and keep backup_count rotated copies
+  max_bytes: 10485760
+  backup_count: 5
+debug:
+  last_task:
+    enabled: false
+    file: debug/last_task.txt

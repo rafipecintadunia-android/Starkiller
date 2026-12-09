@@ -1,0 +1,138 @@
+from empire.server.core.db.base import SessionLocal
+from empire.server.core.exceptions import StagerGenerationException
+
+
+class Stager:
+    def __init__(self, mainMenu):
+        self.info = {
+            "Name": "DLL Launcher",
+            "Authors": [
+                {
+                    "Name": "",
+                    "Handle": "@sixdub",
+                    "Link": "",
+                }
+            ],
+            "Description": "Generate a PowerPick Reflective DLL to inject with stager code.",
+            "Comments": [""],
+        }
+
+        self.options = {
+            "Listener": {
+                "Description": "Listener to generate stager for.",
+                "Required": True,
+                "Value": "",
+            },
+            "Language": {
+                "Description": "Language of the stager to generate.",
+                "Required": True,
+                "Value": "powershell",
+                "SuggestedValues": ["powershell", "ironpython", "csharp"],
+                "Strict": True,
+            },
+            "Arch": {
+                "Description": "Architecture of the .dll to generate (x64 or x86).",
+                "Required": True,
+                "Value": "x64",
+                "SuggestedValues": ["x64", "x86"],
+                "Strict": True,
+            },
+            "UserAgent": {
+                "Description": "User-agent string to use for the staging request (default, none, or other).",
+                "Required": False,
+                "Value": "default",
+            },
+            "Proxy": {
+                "Description": "Proxy to use for request (default, none, or other).",
+                "Required": False,
+                "Value": "default",
+            },
+            "ProxyCreds": {
+                "Description": r"Proxy credentials ([domain\]username:password) to use for request (default, none, or other).",
+                "Required": False,
+                "Value": "default",
+            },
+            "OutFile": {
+                "Description": "File to output dll to.",
+                "Required": True,
+                "Value": "launcher.dll",
+            },
+            "Obfuscate": {
+                "Description": "Obfuscate the launcher powershell code, uses the ObfuscateCommand for obfuscation types.",
+                "Required": False,
+                "Value": False,
+                "DependsOn": [{"name": "Language", "values": ["powershell"]}],
+            },
+            "ObfuscateCommand": {
+                "Description": "The Invoke-Obfuscation command to use.",
+                "Required": False,
+                "Value": r"Token\All\1",
+                "DependsOn": [
+                    {"name": "Language", "values": ["powershell"]},
+                    {"name": "Obfuscate", "values": ["True"]},
+                ],
+            },
+            "Bypasses": {
+                "Description": "Bypasses as a space separated list to be prepended to the launcher",
+                "Required": False,
+                "Value": "",
+                "BypassLanguage": "powershell",
+            },
+        }
+
+        self.mainMenu = mainMenu
+
+    def generate(self):
+        listener_name = self.options["Listener"]["Value"]
+        arch = self.options["Arch"]["Value"]
+
+        # staging options
+        language = self.options["Language"]["Value"]
+        user_agent = self.options["UserAgent"]["Value"]
+        proxy = self.options["Proxy"]["Value"]
+        proxy_creds = self.options["ProxyCreds"]["Value"]
+        obfuscate = self.options["Obfuscate"]["Value"]
+        obfuscate_command = self.options["ObfuscateCommand"]["Value"]
+        bypasses = self.options["Bypasses"]["Value"]
+
+        if not self.mainMenu.listenersv2.get_active_listener_by_name(
+            listener_name
+        ) and not self.mainMenu.listenersv2.get_by_name(SessionLocal(), listener_name):
+            raise StagerGenerationException(f"Invalid listener: {listener_name}")
+
+        obfuscate_script = obfuscate
+
+        if obfuscate_script and "launcher" in obfuscate_command.lower():
+            raise StagerGenerationException(
+                "If using obfuscation, LAUNCHER obfuscation cannot be used in the dll stager."
+            )
+
+        if language in ["csharp", "ironpython"]:
+            launcher = self.mainMenu.stagergenv2.generate_exe_oneliner_routed(
+                language=language,
+                obfuscate=obfuscate_script,
+                obfuscation_command=obfuscate_command,
+                encode=True,
+                listener_name=listener_name,
+                bypasses=bypasses,
+            )
+
+        elif language == "powershell":
+            # generate the PowerShell one-liner with all of the proper options set
+            launcher = self.mainMenu.stagergenv2.generate_launcher(
+                listener_name=listener_name,
+                language=language,
+                encode=True,
+                obfuscate=obfuscate_script,
+                obfuscation_command=obfuscate_command,
+                user_agent=user_agent,
+                proxy=proxy,
+                proxy_creds=proxy_creds,
+                bypasses=bypasses,
+            )
+
+        if not launcher:
+            raise StagerGenerationException("Error in launcher generation.")
+
+        launcher_code = launcher.split(" ")[-1]
+        return self.mainMenu.stagergenv2.generate_dll(launcher_code, arch)

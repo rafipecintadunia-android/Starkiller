@@ -1,0 +1,180 @@
+<template>
+  <div>
+    <list-page-top
+      v-if="useHeader"
+      :breads="breads"
+      :show-create="false"
+      :show-refresh="true"
+      :show-delete="false"
+      :is-auto-refresh="true"
+      :auto-refresh="useHeader ? autoRefresh : refreshTasks"
+      refresh-text="Auto-refresh Tasks"
+      @update:auto-refresh="autoRefresh = $event"
+      @refresh="getTasks"
+    />
+    <advanced-table>
+      <template #filters>
+        <expansion-panel-search
+          v-model="search"
+          title="Search"
+          label="Search"
+        />
+        <expansion-panel-filter
+          v-if="!agent"
+          v-model="selectedAgents"
+          title="Agents"
+          label="name"
+          item-key="session_id"
+          item-value="session_id"
+          :items="agents"
+        />
+        <expansion-panel-filter
+          v-model="selectedUsers"
+          title="Users"
+          label="username"
+          item-key="id"
+          item-value="id"
+          :items="users"
+        />
+        <expansion-panel-filter
+          v-model="selectedTags"
+          title="Tags"
+          label="name"
+          item-key="id"
+          item-value="name"
+          :items="tags"
+          :empty-default="true"
+        />
+      </template>
+      <template #table>
+        <agent-tasks-table
+          ref="agentTasksTable"
+          :agent="agent"
+          :refresh-tasks="useHeader ? autoRefresh : refreshTasks"
+          :hide-columns="['id']"
+          :selected-agents="selectedAgents"
+          :selected-users="selectedUsers"
+          :selected-tags="selectedTags"
+          :search="search"
+          @refresh-tags="getTags"
+        />
+      </template>
+    </advanced-table>
+  </div>
+</template>
+
+<script>
+import { mapState } from "pinia";
+
+import AgentTasksTable from "@/components/agents/AgentTasksTable.vue";
+import ListPageTop from "@/components/ListPageTop.vue";
+import { useDownload } from "@/composables/useDownload";
+import ExpansionPanelFilter from "@/components/tables/ExpansionPanelFilter.vue";
+import ExpansionPanelSearch from "@/components/tables/ExpansionPanelSearch.vue";
+import AdvancedTable from "@/components/tables/AdvancedTable.vue";
+import { fetchTags } from "@/utils/tags";
+import { useUserStore } from "@/stores/user-module";
+import { useAgentStore } from "@/stores/agent-module";
+
+export default {
+  name: "AgentTasksList",
+  components: {
+    AdvancedTable,
+    ExpansionPanelFilter,
+    ExpansionPanelSearch,
+    AgentTasksTable,
+    ListPageTop,
+  },
+  inject: ["snack"],
+  props: {
+    agent: {
+      type: Object,
+      required: false,
+      default: null,
+    },
+    // Whether the list-page-top component should be used.
+    useHeader: {
+      type: Boolean,
+      default: true,
+    },
+    // If useHeader is true, this will be ignored.
+    refreshTasks: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  setup() {
+    const { downloadStager, downloadText } = useDownload();
+    return { downloadStager, downloadText };
+  },
+  data() {
+    return {
+      breads: [
+        {
+          title: "Agent Tasks",
+          disabled: true,
+          href: "/agents-tasks",
+        },
+      ],
+      tasks: [],
+      search: "",
+      loading: false,
+      selectedAgents: [],
+      selectedUsers: [],
+      selectedTags: [],
+      tags: [],
+      autoRefresh: true,
+    };
+  },
+  computed: {
+    agentStore() {
+      return useAgentStore();
+    },
+    userStore() {
+      return useUserStore();
+    },
+    users() {
+      const u = this.userStore.users;
+      return [
+        ...u,
+        {
+          id: 0,
+          username: "Non-User",
+        },
+      ];
+    },
+    ...mapState(useAgentStore, ["agents"]),
+  },
+  watch: {
+    agent: {
+      handler(val) {
+        if (val) {
+          this.selectedAgents = [val.session_id];
+        }
+      },
+      immediate: true,
+    },
+  },
+  async mounted() {
+    try {
+      await Promise.all([
+        this.agentStore.getAgents(),
+        this.userStore.getUsers(),
+        this.getTags(),
+      ]);
+    } catch (err) {
+      this.snack.error(`Failed to load filter data: ${err}`);
+    }
+  },
+  methods: {
+    async getTags() {
+      this.tags = await fetchTags("agent_task");
+    },
+    getTasks() {
+      this.$refs.agentTasksTable.debouncedGetTasks();
+    },
+  },
+};
+</script>
+
+<style></style>

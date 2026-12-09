@@ -2,3 +2,11 @@ __pycache__/
 *.db
 *.zip
 *.tar.gz
+
+---
+empire.db
+downloads/
+*.pyc
+__pycache__/
+.pytest_cache/
+empire/server/config.yaml

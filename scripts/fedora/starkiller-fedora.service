@@ -1,0 +1,14 @@
+[Unit]
+Description=Starkiller Web Frontend Service (Fedora Linux)
+After=network.target
+
+[Service]
+Type=simple
+User=fedora
+WorkingDirectory=/opt/Starkiller
+ExecStart=/usr/bin/pnpm preview --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

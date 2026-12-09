@@ -1,0 +1,269 @@
+<!-- eslint-disable vuejs-accessibility/click-events-have-key-events -->
+<template>
+  <div>
+    <list-page-top
+      :breads="breads"
+      :show-create="true"
+      :show-refresh="true"
+      :show-delete="showDelete"
+      @create="create"
+      @delete="deleteCredentials"
+      @refresh="getCredentials"
+    />
+    <div style="display: flex; flex-direction: row; flex-wrap: wrap">
+      <v-card class="mr-2 pa-2" border style="flex-basis: 250px">
+        <v-expansion-panels class="mb-6" multiple>
+          <expansion-panel-search
+            v-model="search"
+            title="Search"
+            label="Search"
+          />
+          <expansion-panel-filter
+            v-model="selectedTags"
+            title="Tags"
+            label="name"
+            item-key="id"
+            item-value="name"
+            :items="tags"
+            :empty-default="true"
+          />
+        </v-expansion-panels>
+      </v-card>
+      <v-card style="flex: 1; min-width: 0" border>
+        <v-data-table
+          v-model="selected"
+          :loading="loading"
+          :headers="headers"
+          :items="credentials"
+          item-value="id"
+          density="compact"
+          show-select
+        >
+          <template #item.id="{ item }">
+            <router-link
+              style="color: inherit"
+              :to="{ name: 'credentialEdit', params: { id: item.id } }"
+            >
+              {{ item.id }}
+            </router-link>
+          </template>
+          <template #item.username="{ item }">
+            <div class="point" @click="copyToClipboard(item.username)">
+              {{ item.username }}
+              <i class="fa fa-paperclip center-icon" />
+            </div>
+          </template>
+          <template #item.password="{ item }">
+            <div class="point" @click="copyToClipboard(item.password)">
+              {{ item.password }}
+              <i class="fa fa-paperclip center-icon" />
+            </div>
+          </template>
+          <template #item.tags="{ item }">
+            <tag-viewer
+              :tags="item.tags"
+              @attach-tag="addTag(item, $event)"
+              @detach-tag="deleteTag(item, $event)"
+            />
+          </template>
+          <template #item.actions="{ item }">
+            <v-menu>
+              <template #activator="{ props: activatorProps }">
+                <v-btn
+                  variant="text"
+                  icon
+                  size="x-small"
+                  v-bind="activatorProps"
+                >
+                  <v-icon>fa-ellipsis-v</v-icon>
+                </v-btn>
+              </template>
+              <v-list class="ml-2 mr-2">
+                <v-list-item key="edit" link>
+                  <router-link
+                    class="text-decoration-none"
+                    style="color: inherit"
+                    :to="{ name: 'credentialEdit', params: { id: item.id } }"
+                  >
+                    <v-list-item-title>
+                      <v-icon>fa-pencil-alt</v-icon>
+                      Edit
+                    </v-list-item-title>
+                  </router-link>
+                </v-list-item>
+                <v-list-item key="copy" link>
+                  <router-link
+                    class="text-decoration-none"
+                    style="color: inherit"
+                    :to="{
+                      name: 'credentialNew',
+                      query: { copy: true, id: item.id },
+                    }"
+                  >
+                    <v-list-item-title>
+                      <v-icon>fa-clone</v-icon>
+                      Copy
+                    </v-list-item-title>
+                  </router-link>
+                </v-list-item>
+                <v-divider class="pb-4" />
+                <v-list-item key="delete" link @click="deleteCredential(item)">
+                  <v-list-item-title>
+                    <v-icon>fa-trash-alt</v-icon>
+                    Delete
+                  </v-list-item-title>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+          </template>
+        </v-data-table>
+      </v-card>
+    </div>
+  </div>
+</template>
+
+<script>
+import debounce from "lodash.debounce";
+import ListPageTop from "@/components/ListPageTop.vue";
+import TagViewer from "@/components/TagViewer.vue";
+import ExpansionPanelSearch from "@/components/tables/ExpansionPanelSearch.vue";
+import ExpansionPanelFilter from "@/components/tables/ExpansionPanelFilter.vue";
+import * as credentialApi from "@/api/credential-api";
+import { copyToClipboard } from "@/utils/clipboard";
+import { fetchTags } from "@/utils/tags";
+import { useCredentialStore } from "@/stores/credential-module";
+
+export default {
+  name: "Credentials",
+  components: {
+    ExpansionPanelFilter,
+    ExpansionPanelSearch,
+    TagViewer,
+    ListPageTop,
+  },
+  inject: ["snack", "confirm"],
+  data() {
+    return {
+      breads: [
+        {
+          title: "Credentials",
+          disabled: true,
+          href: "/credentials",
+        },
+      ],
+      headers: [
+        { title: "id", key: "id" },
+        { title: "CredType", key: "credtype" },
+        { title: "Username", key: "username" },
+        { title: "Password", key: "password" },
+        { title: "Domain", key: "domain" },
+        { title: "Host", key: "host" },
+        { title: "Tags", key: "tags", width: 300 },
+        { title: "Actions", key: "actions", sortable: false },
+      ],
+      selected: [],
+      selectedTags: [],
+      tags: [],
+      search: "",
+      credentials: [],
+      debouncedGetCredentials: debounce(this.getCredentials, 500),
+      loading: false,
+    };
+  },
+  computed: {
+    credentialStore() {
+      return useCredentialStore();
+    },
+    showDelete() {
+      return this.selected.length > 0;
+    },
+  },
+  watch: {
+    search() {
+      this.debouncedGetCredentials();
+    },
+    selectedTags() {
+      this.debouncedGetCredentials();
+    },
+  },
+  mounted() {
+    this.getCredentials();
+    this.getTags();
+  },
+  methods: {
+    async getTags() {
+      this.tags = await fetchTags("credential");
+    },
+    deleteTag(credential, tag) {
+      credentialApi
+        .deleteTag(credential.id, tag.id)
+        .then(() => {
+          credential.tags = credential.tags.filter((t) => t.id !== tag.id);
+          this.getTags();
+        })
+        .catch((err) => this.snack.error(`Error: ${err}`));
+    },
+    addTag(credential, payload) {
+      credentialApi
+        .addTag(credential.id, payload)
+        .then((t) => {
+          if (!credential.tags.some((x) => x.id === t.id))
+            credential.tags.push(t);
+          this.getTags();
+        })
+        .catch((err) => this.snack.error(`Error: ${err}`));
+    },
+    async getCredentials() {
+      this.loading = true;
+
+      try {
+        this.credentials = await credentialApi.getCredentials({
+          search: this.search,
+          tags: this.selectedTags,
+        });
+      } finally {
+        this.loading = false;
+      }
+    },
+    create() {
+      this.$router.push({ name: "credentialNew" });
+    },
+    async deleteCredential(item) {
+      if (
+        await this.confirm(
+          "Delete",
+          `Are you sure you want to delete credential ${item.id}?`,
+          { color: "red" },
+        )
+      ) {
+        await this.credentialStore.deleteCredential(item.id);
+        this.debouncedGetCredentials();
+      }
+    },
+    async deleteCredentials() {
+      if (
+        await this.confirm(
+          "Delete",
+          `Are you sure you want to delete ${this.selected.length} credentials?`,
+          { color: "red" },
+        )
+      ) {
+        this.selected.map(async (id) => {
+          await this.credentialStore.deleteCredential(id);
+        });
+        this.selected = [];
+        this.debouncedGetCredentials();
+      }
+    },
+    async copyToClipboard(val) {
+      await copyToClipboard(val, this.snack);
+    },
+  },
+};
+</script>
+
+<style>
+.point:hover {
+  cursor: pointer;
+}
+</style>
