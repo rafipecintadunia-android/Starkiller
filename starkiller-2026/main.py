@@ -4,13 +4,19 @@ import sqlite3
 import json
 from datetime import datetime
 from pathlib import Path
+OWNER_GITHUB='rafipecintadunia-android'
+OWNER_KEY='STARKILLER-2026-RAFI'
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import UploadFile, File
 from pydantic import BaseModel
 import httpx, ipaddress, socket
 from urllib.parse import urlparse
-from fastapi import HTTPException
+from fastapi import HTTPException, Header
+def check_owner(x_owner: str = Header(None), x_key: str = Header(None)):
+    if x_owner != OWNER_GITHUB or x_key != OWNER_KEY:
+        raise HTTPException(status_code=403, detail='Bukan owner! Akses ditolak')
+    return True
 
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE / "lumma"))
@@ -125,7 +131,7 @@ async def scan_ioc_file(file: UploadFile = File(...)):
     return {"filename": file.filename, "findings": findings, "summary": {k: 1 for k in findings}, "hit": hit}
 
 @app.post("/scan-url")
-async def scan_url(body: ScanUrl):
+async def scan_url_protected(body: ScanUrl):
     u = urlparse(body.url)
     if u.scheme not in ("http","https") or not u.hostname or u.hostname in ("localhost",):
         raise HTTPException(400, "URL tidak aman")
