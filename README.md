@@ -1,3 +1,17 @@
+# Starkiller 2026 - Update v3.0
+
+Monorepo 2026: Starkiller Mod 2.0 + Starkiller 2026 v3.0
+
+## Install 1 Klik 2026
+bash install.sh
+# Buka: http://127.0.0.1:8002/app/index.html
+
+## Folder Baru 2026
+- starkiller-mod/ - Web Scanner 2026 (Scan URL + APK, History + Export)
+- Empire/ - TETEP ADA (ori)
+
+---
+
 # Starkiller Mod 2.0.0
 Gabungan: Empire + Lumma IOC Check + Starkiller Mod (FastAPI, jalan di Termux).
 
