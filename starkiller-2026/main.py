@@ -12,7 +12,7 @@ from fastapi import UploadFile, File
 from pydantic import BaseModel
 import httpx, ipaddress, socket
 from urllib.parse import urlparse
-from fastapi import HTTPException, Header
+from fastapi import HTTPException, Header, Depends
 def check_owner(x_owner: str = Header(None), x_key: str = Header(None)):
     if x_owner != OWNER_GITHUB or x_key != OWNER_KEY:
         raise HTTPException(status_code=403, detail='Bukan owner! Akses ditolak')
@@ -131,7 +131,7 @@ async def scan_ioc_file(file: UploadFile = File(...)):
     return {"filename": file.filename, "findings": findings, "summary": {k: 1 for k in findings}, "hit": hit}
 
 @app.post("/scan-url")
-async def scan_url_protected(body: ScanUrl):
+async def scan_url(_ok=Depends(check_owner), body: ScanUrl):
     u = urlparse(body.url)
     if u.scheme not in ("http","https") or not u.hostname or u.hostname in ("localhost",):
         raise HTTPException(400, "URL tidak aman")
@@ -172,7 +172,7 @@ from fastapi import UploadFile, File
 IGNORE_DOMAINS = {"schemas.android.com", "cordova.apache.org", "www.w3.org", "aapt"}
 
 @app.post("/scan-apk")
-async def scan_apk(file: UploadFile = File(...)):
+async def scan_apk(_ok=Depends(check_owner), file: UploadFile = File(...)):
     content = await file.read()
     file_hash = hashlib.sha256(content).hexdigest()
     if not zipfile.is_zipfile(io.BytesIO(content)):
