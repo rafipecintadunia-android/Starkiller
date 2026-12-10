@@ -5,7 +5,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 OWNER_GITHUB='rafipecintadunia-android'
-OWNER_KEY='STARKILLER-2026-RAFI'
+import os
+OWNER_KEY=os.getenv('STARKILLER_KEY','')
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import UploadFile, File

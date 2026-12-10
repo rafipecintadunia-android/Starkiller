@@ -10,3 +10,7 @@ downloads/
 __pycache__/
 .pytest_cache/
 empire/server/config.yaml
+.env
+starkiller-2026/.env
+__pycache__/
+*.pyc
