@@ -131,7 +131,7 @@ async def scan_ioc_file(file: UploadFile = File(...)):
     return {"filename": file.filename, "findings": findings, "summary": {k: 1 for k in findings}, "hit": hit}
 
 @app.post("/scan-url")
-async def scan_url(_ok=Depends(check_owner), body: ScanUrl):
+async def scan_url(body: ScanUrl, _ok=Depends(check_owner)):
     u = urlparse(body.url)
     if u.scheme not in ("http","https") or not u.hostname or u.hostname in ("localhost",):
         raise HTTPException(400, "URL tidak aman")
