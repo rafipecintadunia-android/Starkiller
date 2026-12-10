@@ -1,0 +1,1 @@
+import{Ni as e}from"./index-DLuDnREh.js";import{n as t}from"./module-api-DXpXdRsz.js";var n=e(`module`,{state:()=>({modules:[]}),actions:{async getModules(){let e=await t();this.modules=e}},getters:{}});export{n as t};

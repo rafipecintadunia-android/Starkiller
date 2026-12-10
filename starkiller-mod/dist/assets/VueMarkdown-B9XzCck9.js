@@ -1,0 +1,1 @@
+import{t as e}from"./markdown-it-CGRONfqD.js";import{Aa as t,Ta as n,Ui as r,Zi as i,ea as a,ta as o}from"./index-DLuDnREh.js";o(),n();var s=i(n=>{let i=t(new e(n.options??{}));for(let e of n.plugins??[])i.value.use(e);let o=r(()=>i.value.render(n.source));return()=>a(`div`,{innerHTML:o.value})},{props:[`source`,`options`,`plugins`]});export{s as t};
