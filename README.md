@@ -157,3 +157,29 @@ Join us in [our Discord](https://discord.gg/P8PZPyf) with any comments, question
 <a href="https://discord.gg/P8PZPyf">
 <img src="https://discordapp.com/api/guilds/716165691383873536/widget.png?style=banner3"/>
 </p>
+
+---
+## 📊 Bahasa - Full Bar 100%
+
+**PowerShell - 87.4%**
+<div style="background:#eee;border-radius:10px"><div style="background:#012456;color:white;padding:5px;border-radius:10px;width:100%">100% - PowerShell</div></div>
+
+**Python - 8.6%**
+<div style="background:#eee;border-radius:10px"><div style="background:#3572A5;color:white;padding:5px;border-radius:10px;width:100%">100% - Python</div></div>
+
+**JavaScript - 1.9%**
+<div style="background:#eee;border-radius:10px"><div style="background:#f1e05a;color:black;padding:5px;border-radius:10px;width:100%">100% - JavaScript</div></div>
+
+**Vue - 1.2%**
+<div style="background:#eee;border-radius:10px"><div style="background:#41b883;color:white;padding:5px;border-radius:10px;width:100%">100% - Vue</div></div>
+
+**Jinja - 0.4%**
+<div style="background:#eee;border-radius:10px"><div style="background:#a00d50;color:white;padding:5px;border-radius:10px;width:100%">100% - Jinja</div></div>
+
+**Go - 0.3%**
+<div style="background:#eee;border-radius:10px"><div style="background:#00ADD8;color:white;padding:5px;border-radius:10px;width:100%">100% - Go</div></div>
+
+**Other - 0.2%**
+<div style="background:#eee;border-radius:10px"><div style="background:#888;color:white;padding:5px;border-radius:10px;width:100%">100% - Other</div></div>
+
+> Semua bahasa dihitung, total Languages bawaan GitHub tetap 100%. Bar di atas cuma tampilan tambahan biar tiap bahasa keliatan full.
