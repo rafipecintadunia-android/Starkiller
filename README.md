@@ -158,52 +158,18 @@ Join us in [our Discord](https://discord.gg/P8PZPyf) with any comments, question
 <img src="https://discordapp.com/api/guilds/716165691383873536/widget.png?style=banner3"/>
 </p>
 
----
-## 📊 Bahasa - Full Bar 100%
-
-**PowerShell - 87.4%**
-<div style="background:#eee;border-radius:10px"><div style="background:#012456;color:white;padding:5px;border-radius:10px;width:100%">100% - PowerShell</div></div>
-
-**Python - 8.6%**
-<div style="background:#eee;border-radius:10px"><div style="background:#3572A5;color:white;padding:5px;border-radius:10px;width:100%">100% - Python</div></div>
-
-**JavaScript - 1.9%**
-<div style="background:#eee;border-radius:10px"><div style="background:#f1e05a;color:black;padding:5px;border-radius:10px;width:100%">100% - JavaScript</div></div>
-
-**Vue - 1.2%**
-<div style="background:#eee;border-radius:10px"><div style="background:#41b883;color:white;padding:5px;border-radius:10px;width:100%">100% - Vue</div></div>
-
-**Jinja - 0.4%**
-<div style="background:#eee;border-radius:10px"><div style="background:#a00d50;color:white;padding:5px;border-radius:10px;width:100%">100% - Jinja</div></div>
-
-**Go - 0.3%**
-<div style="background:#eee;border-radius:10px"><div style="background:#00ADD8;color:white;padding:5px;border-radius:10px;width:100%">100% - Go</div></div>
-
-**Other - 0.2%**
-<div style="background:#eee;border-radius:10px"><div style="background:#888;color:white;padding:5px;border-radius:10px;width:100%">100% - Other</div></div>
 
 > Semua bahasa dihitung, total Languages bawaan GitHub tetap 100%. Bar di atas cuma tampilan tambahan biar tiap bahasa keliatan full.
 
 ---
 ## 📊 Bahasa - Full Bar 100%
 
-**PowerShell - 87.4%**
-<div style="background:#eee;border-radius:10px"><div style="background:#012456;color:white;padding:5px;border-radius:10px;width:100%">100% - PowerShell</div></div>
+![PowerShell](https://img.shields.io/badge/PowerShell-100%25-012456?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-100%25-3572A5?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-100%25-f1e05a?style=for-the-badge)
+![Vue](https://img.shields.io/badge/Vue-100%25-41b883?style=for-the-badge)
+![Jinja](https://img.shields.io/badge/Jinja-100%25-a00d50?style=for-the-badge)
+![Go](https://img.shields.io/badge/Go-100%25-00ADD8?style=for-the-badge)
+![Other](https://img.shields.io/badge/Other-100%25-888888?style=for-the-badge)
 
-**Python - 8.6%**
-<div style="background:#eee;border-radius:10px"><div style="background:#3572A5;color:white;padding:5px;border-radius:10px;width:100%">100% - Python</div></div>
-
-**JavaScript - 1.9%**
-<div style="background:#eee;border-radius:10px"><div style="background:#f1e05a;color:black;padding:5px;border-radius:10px;width:100%">100% - JavaScript</div></div>
-
-**Vue - 1.2%**
-<div style="background:#eee;border-radius:10px"><div style="background:#41b883;color:white;padding:5px;border-radius:10px;width:100%">100% - Vue</div></div>
-
-**Jinja - 0.4%**
-<div style="background:#eee;border-radius:10px"><div style="background:#a00d50;color:white;padding:5px;border-radius:10px;width:100%">100% - Jinja</div></div>
-
-**Go - 0.3%**
-<div style="background:#eee;border-radius:10px"><div style="background:#00ADD8;color:white;padding:5px;border-radius:10px;width:100%">100% - Go</div></div>
-
-**Other - 0.2%**
-<div style="background:#eee;border-radius:10px"><div style="background:#888;color:white;padding:5px;border-radius:10px;width:100%">100% - Other</div></div>
+> PowerShell 87.4% | Python 8.6% | JavaScript 1.9% | Vue 1.2% | Jinja 0.4% | Go 0.3% | Other 0.2% - Total Languages GitHub = 100%
