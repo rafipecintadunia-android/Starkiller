@@ -14,3 +14,5 @@ empire/server/config.yaml
 starkiller-2026/.env
 __pycache__/
 *.pyc
+.pids/
+logs/
