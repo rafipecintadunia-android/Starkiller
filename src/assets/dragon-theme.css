@@ -1,0 +1,23 @@
+/* NARUTO x DRAGON - Rafi Edition */
+body {
+  background-image: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)), url('/dragon-naruto.jpg') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+}
+.v-application, .v-main, main {
+  background: transparent !important;
+}
+/* Kartu login jadi kaca gelap */
+.v-card {
+  background: rgba(10,5,20,0.85) !important;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,165,0,0.6) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 0 30px rgba(255,140,0,0.35) !important;
+}
+/* Tombol jadi oranye naga */
+.v-btn--variant-elevated, .v-btn.primary {
+  background: linear-gradient(45deg, #FF8C00, #FF2D00) !important;
+  color: white !important;
+}

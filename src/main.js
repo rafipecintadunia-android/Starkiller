@@ -35,3 +35,4 @@ app.use(router);
 app.use(vuetify);
 
 app.mount("#app");
+import './assets/dragon-theme.css'
