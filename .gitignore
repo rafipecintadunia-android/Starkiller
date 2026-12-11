@@ -18,3 +18,4 @@ __pycache__/
 logs/
 node_modules/
 start.sh.bak
+dist/
