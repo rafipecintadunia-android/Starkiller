@@ -1,16 +1,13 @@
-# Set the default behavior, in case people don't have core.autocrlf set.
-* text eol=lf 
-
-# Denote all files that are truly binary and should not be modified.
-*.png binary
-*.jpg binary
-*.webp binary
-*.gif binary
-
-# Fonts
-*.otf binary
-*.eot binary
-*.svg binary
-*.ttf binary
-*.woff binary
-*.woff2 binary
+* linguist-detectable=true
+*.py linguist-vendored=false linguist-generated=false linguist-documentation=false
+*.js linguist-vendored=false linguist-generated=false
+*.vue linguist-vendored=false linguist-generated=false
+*.go linguist-vendored=false linguist-generated=false
+*.jinja linguist-vendored=false linguist-generated=false
+*.j2 linguist-vendored=false linguist-generated=false
+*.html linguist-vendored=false
+*.css linguist-vendored=false
+*.json linguist-vendored=false
+*.ps1 linguist-detectable=true
+*.psm1 linguist-detectable=true
+*.psd1 linguist-detectable=true
